@@ -12,8 +12,8 @@ local M = {}
 local uv = vim.uv or vim.loop
 
 M.config = {
-  work = "50m",
-  rest = "10m",
+  work = "25m",
+  rest = "5m",
   icon = "", -- nerd font clock
 }
 

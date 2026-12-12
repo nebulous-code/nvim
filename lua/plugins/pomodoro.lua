@@ -47,8 +47,8 @@ return {
     -- Durations live here for visibility. init runs at startup, before the
     -- plugin loads, so this does not clobber a later setup() call.
     require("pomodoro").setup({
-      work = "50m",
-      rest = "10m",
+      work = "25m",
+      rest = "5m",
     })
   end,
   opts = function()
