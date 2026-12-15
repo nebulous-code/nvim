@@ -71,6 +71,8 @@ my-novel/                              <- start nvim here
 | top right | the reverse outline matching that file |
 | bottom right | `Meta/Style Guide.md` |
 
+It also opens a pinned terminal buffer named `draft-tracker` in the background, in the project root, for logging word counts. Running the layout again reuses that terminal.
+
 Picking the most recently modified file is what makes `nvim` then `W` drop you back into whatever you were last working on.
 
 | Key | Action |

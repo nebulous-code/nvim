@@ -241,9 +241,32 @@ end
 
 vim.keymap.set("n", "<leader>ro", toggle_ro, { desc = "Toggle Reverse Outline / Prose" })
 
+-- Open a pinned shell named draft-tracker, for logging word counts with the
+-- draft-tracker CLI. Running the layout again reuses the one already open.
+local function open_draft_tracker_terminal()
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ":t")
+    if vim.bo[buf].buftype == "terminal" and name == "draft-tracker" then
+      return
+    end
+  end
+
+  vim.cmd("terminal")
+  vim.cmd("stopinsert")
+  vim.cmd("file draft-tracker")
+  -- Pin by buffer id: BufferLineTogglePin only works on the focused buffer,
+  -- and only after bufferline has redrawn
+  require("bufferline.groups").add_element("pinned", { id = vim.api.nvim_get_current_buf() })
+  -- Leave the terminal in the background and give the layout an empty window
+  vim.cmd("enew")
+end
+
 -- Function for opening a writing layout view
 local function open_writing_layout()
   vim.cmd("enew")
+
+  -- First, so it sits behind everything the layout opens after it
+  open_draft_tracker_terminal()
 
   -- Open file tree
   vim.cmd("NvimTreeOpen")
