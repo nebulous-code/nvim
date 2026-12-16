@@ -4,8 +4,11 @@
 -- timer and removes it from its registry, so a statusline built on the plugin
 -- alone goes blank the moment a session ends. This records when a timer
 -- finished so the statusline can keep counting upward until the next one
--- starts. The notifier below is also what keeps pomo silent: it replaces the
--- default pop-up notifier and displays nothing itself.
+-- starts. Overtime freezes once it matches the timer's own length, because by
+-- then the timer was most likely left running by accident. Breaks never freeze:
+-- how long a break really lasted is worth knowing. The notifier below is also
+-- what keeps pomo silent: it replaces the default pop-up notifier and displays
+-- nothing itself.
 
 local M = {}
 
@@ -17,8 +20,11 @@ M.config = {
   icon = "", -- nerd font clock
 }
 
+local BREAK_NAME = "Break"
+
 local state = {
   finished_at = nil, -- uv.now() in ms, when the last timer hit zero
+  overtime_limit = nil, -- seconds of overtime to count, nil for no limit
   name = nil,
 }
 
@@ -41,6 +47,7 @@ function M.notifier(timer)
     tick = function() end,
     done = function()
       state.finished_at = uv.now()
+      state.overtime_limit = timer.name ~= BREAK_NAME and timer.time_limit or nil
       state.name = timer.name
     end,
     stop = function()
@@ -54,8 +61,8 @@ end
 
 --- Statusline ----------------------------------------------------------------
 
----Counting down while a timer runs, counting up once it is over, empty when
----nothing is active.
+---Counting down while a timer runs, counting up once it is over (up to the
+---limit, then frozen and marked "max"), empty when nothing is active.
 ---@return string
 function M.statusline()
   local ok, pomo = pcall(require, "pomo")
@@ -72,7 +79,12 @@ function M.statusline()
   end
 
   if state.finished_at ~= nil then
-    return M.config.icon .. " +" .. format((uv.now() - state.finished_at) / 1000)
+    local overtime = (uv.now() - state.finished_at) / 1000
+    local limit = state.overtime_limit
+    if limit ~= nil and overtime >= limit then
+      return M.config.icon .. " +" .. format(limit) .. " max"
+    end
+    return M.config.icon .. " +" .. format(overtime)
   end
 
   return ""
@@ -101,7 +113,7 @@ function M.work()
 end
 
 function M.rest()
-  start(M.config.rest, "Break")
+  start(M.config.rest, BREAK_NAME)
 end
 
 function M.custom()
